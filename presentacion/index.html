@@ -144,6 +144,10 @@ code, .code-inline { font-family: var(--font-mono); font-weight: 700; background
     opacity: 0; transform: rotate(-14deg) scale(1.6); mix-blend-mode: multiply; z-index: 5;
 }
 .stamp::before { content: ""; position: absolute; inset: 12px; border: 2px solid var(--red); border-radius: 50%; }
+.stamp > span { display: block; max-width: 72%; line-height: 1.1; position: relative; z-index: 1; }
+.stamp .s-top { font-size: 22px; letter-spacing: .12em; }
+.stamp .s-mid { font-size: 44px; letter-spacing: .03em; line-height: 1.02; margin: 8px 0; }
+.stamp .s-bot { font-size: 17px; letter-spacing: .1em; }
 .slide.visible .stamp { animation: stamp .35s cubic-bezier(.5,1.8,.6,1) .9s forwards; }
 @keyframes stamp { to { opacity: .85; transform: rotate(-14deg) scale(1); } }
 
@@ -217,6 +221,9 @@ code, .code-inline { font-family: var(--font-mono); font-weight: 700; background
 table.ledger { width: 100%; border-collapse: collapse; font-size: 25px; }
 table.ledger th { text-align: left; font-family: var(--font-label); font-weight: 700; font-size: 21px; letter-spacing: .12em; text-transform: uppercase; color: var(--faded); padding: 6px 14px; border-bottom: 3px solid var(--ink); }
 table.ledger td { padding: 8px 14px; height: 54px; line-height: 1.25; border-bottom: 1px solid var(--rule-blue); vertical-align: middle; }
+table.ledger.big { font-size: 28px; }
+table.ledger.big th { font-size: 24px; padding: 10px 16px; }
+table.ledger.big td { height: 118px; padding: 10px 16px; line-height: 1.3; }
 table.ledger tr.hl td { background: var(--red-soft); }
 table.ledger tr.hl td:first-child { box-shadow: inset 5px 0 0 var(--red); }
 table.ledger .mod { font-family: var(--font-label); font-weight: 700; font-size: 22px; letter-spacing: .08em; text-transform: uppercase; color: var(--faded); }
@@ -290,7 +297,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
 <section class="slide" data-n="1">
   <div class="card cover">
     <div class="chrome reveal d1" style="top:44px">
-      <span>Fondo: <b>UNSAM — Diseño de Software</b><br>Serie: Trabajo Práctico Integrador</span>
+      <span><b>UNSAM — Diseño de Software</b><br>Trabajo Práctico Integrador</span>
       <span style="text-align:right">Grupo<br><b style="font-family:var(--font-mono);font-size:44px;letter-spacing:0;text-transform:none">LosCopiaPega</b></span>
     </div>
     <h1 class="title reveal d1" style="top:122px;font-size:120px">Archivo Digital<span class="caret"></span></h1>
@@ -299,10 +306,9 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
         <div class="row reveal d2"><span class="k">Autores</span><span>Rocío Rusconi · Wilfredo Bardales · Kiara Precopio</span></div>
         <div class="row reveal d3"><span class="k">Materia</span><span>UNSAM — Diseño de Software</span></div>
         <div class="row reveal d3"><span class="k">Ubicación</span><span style="font-size:28px">github.com/rociorusconi/archivo-digital-bardales-precopio-rusconi</span></div>
-        <div class="row reveal d4"><span class="k">Tags</span><span style="display:inline-flex;gap:14px"><span class="chip">Digitalización</span><span class="chip">Catalogación</span><span class="chip">Disponibilización</span><span class="chip">Visualización</span></span></div>
       </div>
     </div>
-    <div class="stamp" style="right:120px;top:560px;width:290px;height:290px"><span style="font-size:26px">UNSAM</span><span style="font-size:48px;letter-spacing:.04em;line-height:1.05;margin:8px 0">Defensa<br>TPI</span><span style="font-size:20px">Diseño de Software</span></div>
+    <div class="stamp" style="right:120px;top:560px;width:290px;height:290px"><span class="s-top">UNSAM</span><span class="s-mid">Defensa<br>TPI</span><span class="s-bot">Diseño<br>de Software</span></div>
   </div>
   <aside class="notes">Presenta: [a definir]</aside>
 </section>
@@ -313,12 +319,11 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
 <section class="slide" data-n="2">
   <div class="card">
     <div class="tab" style="left:80px">Contexto</div>
-    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 02 / 19</span></div>
-    <h2 class="title reveal d1">Del diseño a la implementación</h2>
+    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 02 / 16</span></div>
+    <h2 class="title reveal d1">Archivo Digital <small>Fundación Memoria Abierta</small></h2>
     <div class="body">
-      <p class="reveal d1" style="font-family:var(--font-display);font-size:38px;line-height:1.2;margin-bottom:22px">Una versión acotada del Archivo Digital de ISW, construida como monolito</p>
-      <p class="reveal d2" style="font-size:25px;line-height:1.5;max-width:1500px">En Ingeniería del Software I diseñamos la arquitectura del Archivo Digital de la Fundación Memoria Abierta. En Diseño de Software implementamos su proceso principal: un monolito en Java 21 y Spring Boot, con una única base de datos, organizado por dominio y en las capas de Fowler.</p>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:30px">
+      <p class="reveal d1" style="font-family:var(--font-display);font-size:44px;line-height:1.25;max-width:1500px">Monolito en Java 21 y Spring Boot, con una única base de datos, organizado por dominio y en las capas de Fowler.</p>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:56px">
         <div class="mini reveal d3"><div class="num">01</div><h3>Digitalización</h3><p>Alta de piezas físicas y asociación de digitalizaciones (URL del recurso + descripción).</p></div>
         <div class="mini reveal d4"><div class="num">02</div><h3>Catalogación</h3><p>Etiquetado de digitalizaciones con tags de un conjunto controlado, que un administrador puede cambiar en tiempo de ejecución.</p></div>
         <div class="mini reveal d5"><div class="num">03</div><h3>Disponibilización</h3><p>Búsqueda de piezas por fecha, nombre, descripción y tags, pensada para un gran volumen de piezas.</p></div>
@@ -336,7 +341,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
 <section class="slide" data-n="3">
   <div class="card plain">
     <div class="tab" style="left:300px">Arquitectura</div>
-    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 03 / 19</span></div>
+    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 03 / 16</span></div>
     <h2 class="title reveal d1">Arquitectura <small>monolito en capas</small></h2>
     <div class="zoom-backdrop"></div>
     <div class="sheet reveal d2" style="left:60px;top:220px;width:1040px;height:690px">
@@ -363,7 +368,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
 <section class="slide" data-n="4">
   <div class="card plain">
     <div class="tab" style="left:300px">Arquitectura</div>
-    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 04 / 19</span></div>
+    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 04 / 16</span></div>
     <h2 class="title reveal d1">Modelo de dominio <small>clases</small></h2>
     <div class="zoom-backdrop"></div>
     <div class="sheet reveal d2" style="left:60px;top:220px;width:1040px;height:690px">
@@ -385,7 +390,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
 <section class="slide" data-n="5">
   <div class="card plain">
     <div class="tab" style="left:300px">Arquitectura</div>
-    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 05 / 19</span></div>
+    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 05 / 16</span></div>
     <h2 class="title reveal d1">Modelo de datos <small>base de datos (H2)</small></h2>
     <div class="zoom-backdrop"></div>
     <div class="sheet reveal d2" style="left:60px;top:220px;width:1040px;height:690px">
@@ -407,15 +412,14 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
 <section class="slide" data-n="6">
   <div class="card">
     <div class="tab" style="left:560px">Flujos</div>
-    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 06 / 19</span></div>
+    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 06 / 16</span></div>
     <h2 class="title reveal d1">Flujos del sistema</h2>
     <div class="body">
-      <div class="flowrow reveal d1"><span class="mod">Catalogación · tags</span><span class="chip">Crear</span><span class="chip">Listar</span><span class="chip">Ver</span><span class="chip">Renombrar</span><span class="chip">Borrar <span style="text-transform:none;font-weight:500">(no si está en uso)</span></span></div>
+      <div class="flowrow reveal d1"><span class="mod">Gestión de tags</span><span class="chip">Crear</span><span class="chip">Listar</span><span class="chip">Ver</span><span class="chip">Renombrar</span><span class="chip">Borrar <span style="text-transform:none;font-weight:500">(no si está en uso)</span></span></div>
       <div class="flowrow reveal d2"><span class="mod">Digitalización</span><span class="chip">Crear pieza</span><span class="chip">Ver detalle de pieza</span><span class="chip">Agregar digitalización</span></div>
-      <div class="flowrow reveal d3"><span class="mod">Catalogación · asignar</span><span class="chip red">Asignar tag<sup>→ 08</sup></span><span class="chip">Quitar tag</span></div>
+      <div class="flowrow reveal d3"><span class="mod">Catalogación</span><span class="chip red">Asignar tag</span><span class="chip">Quitar tag</span></div>
       <div class="flowrow reveal d4"><span class="mod">Disponibilización</span><span class="chip">Buscar piezas <span style="text-transform:none;font-weight:500">(API)</span></span></div>
-      <div class="flowrow reveal d5"><span class="mod">Visualización · bot</span><span class="chip red">/buscar<sup>→ 07</sup></span><span class="chip">/pieza</span><span class="chip">/tags</span></div>
-      <p class="reveal d6" style="margin-top:34px;font-size:24px;color:var(--faded)"><span class="chip red" style="font-size:18px;padding:0 10px">→ 0X</span>&nbsp; se explica en detalle en la ficha indicada</p>
+      <div class="flowrow reveal d5"><span class="mod">Visualización · bot</span><span class="chip red">/buscar</span><span class="chip">/pieza</span><span class="chip">/tags</span></div>
     </div>
   </div>
   <aside class="notes">Presenta: [a definir]<br>Fuente: docs/api.md y los controllers (PieceController, TagController, DigitizationController, PieceSearchController) + comandos del bot (docs/test.md).</aside>
@@ -427,7 +431,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
 <section class="slide" data-n="7">
   <div class="card plain">
     <div class="tab" style="left:560px">Flujos</div>
-    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 07 / 19</span></div>
+    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 07 / 16</span></div>
     <h2 class="title reveal d1">Búsqueda de piezas <small>desde el bot</small></h2>
     <div class="zoom-backdrop"></div>
     <div class="sheet noclip reveal d2" style="left:40px;top:208px;width:1620px;height:590px">
@@ -450,7 +454,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
 <section class="slide" data-n="8">
   <div class="card plain">
     <div class="tab" style="left:560px">Flujos</div>
-    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 08 / 19</span></div>
+    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 08 / 16</span></div>
     <h2 class="title reveal d1">Asignar un tag <small>a una digitalización</small></h2>
     <div class="zoom-backdrop"></div>
     <div class="sheet noclip reveal d2" style="left:60px;top:214px;width:1080px;height:700px">
@@ -473,7 +477,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
 <section class="slide" data-n="9">
   <div class="card">
     <div class="tab" style="left:780px">API</div>
-    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 09 / 19</span></div>
+    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 09 / 16</span></div>
     <h2 class="title reveal d1">API REST <small>docs/api.md</small></h2>
     <div class="body" style="top:214px">
       <table class="ledger reveal d2" style="font-size:23px">
@@ -486,9 +490,9 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
           <tr><td class="mod"></td><td><span class="verb m-post">POST</span></td><td><code>/api/tags</code></td><td>Crear un tag</td></tr>
           <tr><td class="mod"></td><td><span class="verb m-put">PUT</span></td><td><code>/api/tags/{id}</code></td><td>Renombrar un tag</td></tr>
           <tr><td class="mod"></td><td><span class="verb m-delete">DELETE</span></td><td><code>/api/tags/{id}</code></td><td>Eliminar un tag</td></tr>
-          <tr class="hl"><td class="mod"></td><td><span class="verb m-post">POST</span></td><td><code>/api/digitizations/{id}/tags/{tagId}</code></td><td>Asignar un tag <b style="color:var(--red)">→ 08</b></td></tr>
+          <tr class="hl"><td class="mod"></td><td><span class="verb m-post">POST</span></td><td><code>/api/digitizations/{id}/tags/{tagId}</code></td><td>Asignar un tag</td></tr>
           <tr><td class="mod"></td><td><span class="verb m-delete">DELETE</span></td><td><code>/api/digitizations/{id}/tags/{tagId}</code></td><td>Quitar un tag</td></tr>
-          <tr class="hl"><td class="mod">Disponibilización</td><td><span class="verb m-get">GET</span></td><td><code>/api/pieces/search</code></td><td>Buscar con filtros y paginación <b style="color:var(--red)">→ 07</b></td></tr>
+          <tr class="hl"><td class="mod">Disponibilización</td><td><span class="verb m-get">GET</span></td><td><code>/api/pieces/search</code></td><td>Buscar con filtros y paginación</td></tr>
         </tbody>
       </table>
       <p class="reveal d3" style="position:absolute;bottom:0;left:0;font-size:23px;color:var(--faded)">Errores: <code>{ status, message }</code> · 400 / 404 / 409 &nbsp;·&nbsp; Para probarla: Swagger UI en <code>/swagger-ui.html</code></p>
@@ -503,7 +507,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
 <section class="slide" data-n="10">
   <div class="card cover">
     <div class="tab" style="left:1000px">Demo</div>
-    <div class="chrome" style="top:44px"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 10 / 19</span></div>
+    <div class="chrome" style="top:44px"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 10 / 16</span></div>
     <h2 class="title reveal d1" style="top:118px;font-size:130px">Pasamos a la demo<span class="caret"></span></h2>
     <div class="body" style="top:300px">
       <p class="lbl reveal d2" style="margin-bottom:22px">Secuencia de docs/test.md</p>
@@ -518,38 +522,19 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
       </div>
       <p class="reveal d4" style="margin-top:34px;font-size:26px;color:var(--faded)">+ casos de error</p>
     </div>
-    <div class="stamp" style="right:130px;top:520px;width:280px;height:280px"><span style="font-size:24px">Archivo Digital</span><span style="font-size:54px;letter-spacing:.04em;line-height:1.05;margin:8px 0">En vivo</span><span style="font-size:20px">Swagger · Telegram</span></div>
+    <div class="stamp" style="right:130px;top:520px;width:280px;height:280px"><span class="s-top">Archivo<br>Digital</span><span class="s-mid">En vivo</span><span class="s-bot">Swagger<br>Telegram</span></div>
   </div>
   <aside class="notes">Presenta: [a definir]<br>Levantar con ./mvnw spring-boot:run (perfil local). Los ids de test.md arrancan en 7 (tags y piezas) y 9 (digitalizaciones) por los datos semilla.</aside>
 </section>
 
 <!-- =====================================================
-     11 · QUÉ HICE — ROCÍO
+     11 · MI TEST — ROCÍO
      ===================================================== -->
 <section class="slide" data-n="11">
-  <div class="card">
-    <div class="tab" style="left:1180px">Equipo</div>
-    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 11 / 19</span></div>
-    <h2 class="title reveal d1">Qué hice <small>Rocío Rusconi</small></h2>
-    <div class="body">
-      <div class="fields">
-        <div class="row reveal d2"><span class="k">Integrante</span><span>Rocío Rusconi</span></div>
-        <div class="row reveal d3"><span class="k">Referencia</span><span style="display:inline-flex;gap:14px"><span class="chip">Digitalización · #1 a #4</span><span class="chip">Global Exception Handler · #14</span></span></div>
-      </div>
-      <div class="pendiente reveal d4" style="margin-top:50px">[PENDIENTE: issues, módulo y commits principales]</div>
-    </div>
-  </div>
-  <aside class="notes">Presenta: [a definir]</aside>
-</section>
-
-<!-- =====================================================
-     12 · MI TEST — ROCÍO
-     ===================================================== -->
-<section class="slide" data-n="12">
   <div class="card plain">
     <div class="tab" style="left:1180px">Equipo</div>
-    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 12 / 19</span></div>
-    <h2 class="title reveal d1">Mi test <small>Rocío Rusconi · PieceServiceTest</small></h2>
+    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 11 / 16</span></div>
+    <h2 class="title reveal d1">PieceServiceTest <small>Rocío Rusconi</small></h2>
     <div class="body" style="top:226px">
 <div class="code reveal d2"><span class="ln"><span class="tk-an">@Test</span></span><span class="ln"><span class="tk-kw">void</span> <span class="tk-fn">addDigitizationToMissingPieceThrowsPieceNotFoundException</span>() {</span><span class="ln blk-given"><span class="tagmark">Given</span>  <span class="tk-cm">// Given</span></span><span class="ln blk-given">  <span class="tk-ty">DigitizationCreateRequestDTO</span> request =</span><span class="ln blk-given">      <span class="tk-kw">new</span> <span class="tk-ty">DigitizationCreateRequestDTO</span>(<span class="tk-str">"https://files.example/letter-p1.pdf"</span>, <span class="tk-str">"Scan of page 1"</span>);</span><span class="ln blk-given">  <span class="tk-fn">when</span>(pieceRepository.findById(<span class="tk-num">99L</span>)).thenReturn(<span class="tk-ty">Optional</span>.empty());</span><span class="ln"> </span><span class="ln blk-wt"><span class="tagmark">When/Then</span>  <span class="tk-cm">// When / Then</span></span><span class="ln blk-wt">  <span class="tk-fn">assertThrows</span>(<span class="tk-ty">PieceNotFoundException</span>.<span class="tk-kw">class</span>, () -&gt; pieceService.addDigitization(<span class="tk-num">99L</span>, request));</span><span class="ln blk-wt">  <span class="tk-fn">verify</span>(digitizationRepository, <span class="tk-fn">never</span>()).save(<span class="tk-fn">any</span>(<span class="tk-ty">Digitization</span>.<span class="tk-kw">class</span>));</span><span class="ln">}</span></div>
       <div class="explain" style="margin-top:34px">
@@ -563,37 +548,19 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
 </section>
 
 <!-- =====================================================
-     13 · QUÉ HIZO — KIARA
+     12 · SU TEST — KIARA
      ===================================================== -->
-<section class="slide" data-n="13">
-  <div class="card">
-    <div class="tab" style="left:1180px">Equipo</div>
-    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 13 / 19</span></div>
-    <h2 class="title reveal d1">Qué hizo <small>Kiara Precopio</small></h2>
-    <div class="body">
-      <div class="fields">
-        <div class="row reveal d2"><span class="k">Integrante</span><span>Kiara Precopio</span></div>
-      </div>
-      <div class="pendiente reveal d3" style="margin-top:50px">[PENDIENTE: issues, módulo y commits principales]</div>
-    </div>
-  </div>
-  <aside class="notes">Presenta: [a definir]</aside>
-</section>
-
-<!-- =====================================================
-     14 · SU TEST — KIARA
-     ===================================================== -->
-<section class="slide" data-n="14">
+<section class="slide" data-n="12">
   <div class="card plain">
     <div class="tab" style="left:1180px">Equipo</div>
-    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 14 / 19</span></div>
-    <h2 class="title reveal d1">Su test <small>Kiara Precopio · DigitizationServiceTest</small></h2>
+    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 12 / 16</span></div>
+    <h2 class="title reveal d1">DigitizationServiceTest <small>Kiara Precopio</small></h2>
     <div class="body" style="top:226px">
 <div class="code reveal d2"><span class="ln"><span class="tk-an">@Test</span></span><span class="ln"><span class="tk-kw">void</span> <span class="tk-fn">addMissingTagThrowsNotFoundAndDoesNotSave</span>() {</span><span class="ln blk-given"><span class="tagmark">Given</span>    <span class="tk-cm">// Given</span></span><span class="ln blk-given">    <span class="tk-fn">when</span>(digitizationRepository.findById(<span class="tk-num">10L</span>)).thenReturn(<span class="tk-ty">Optional</span>.of(digitization));</span><span class="ln blk-given">    <span class="tk-fn">when</span>(tagRepository.findById(<span class="tk-num">99L</span>)).thenReturn(<span class="tk-ty">Optional</span>.empty());</span><span class="ln"> </span><span class="ln blk-wt"><span class="tagmark">When/Then</span>    <span class="tk-cm">// When / Then</span></span><span class="ln blk-wt">    <span class="tk-fn">assertThrows</span>(<span class="tk-ty">TagNotFoundException</span>.<span class="tk-kw">class</span>, () -&gt; digitizationService.addTag(<span class="tk-num">10L</span>, <span class="tk-num">99L</span>));</span><span class="ln blk-wt">    <span class="tk-fn">verify</span>(digitizationRepository, <span class="tk-fn">never</span>()).save(<span class="tk-fn">any</span>(<span class="tk-ty">Digitization</span>.<span class="tk-kw">class</span>));</span><span class="ln">}</span></div>
       <div class="explain" style="margin-top:34px">
         <div class="point reveal d3"><b>Qué se mockea</b><code>DigitizationRepository</code> devuelve la digitalización 10. <code>TagRepository</code>: el tag 99 no existe.</div>
         <div class="point reveal d4"><b>Qué se verifica</b>Que lance <code>TagNotFoundException</code> y que <b>no</b> se guarde la digitalización.</div>
-        <div class="point reveal d5"><b>Por qué</b>Solo se asignan tags del conjunto vigente: un tag inexistente no se crea al asignarlo (ficha 08).</div>
+        <div class="point reveal d5"><b>Por qué</b>Solo se asignan tags del conjunto vigente: un tag inexistente no se crea al asignarlo.</div>
       </div>
     </div>
   </div>
@@ -601,32 +568,13 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
 </section>
 
 <!-- =====================================================
-     15 · QUÉ HIZO — WILFREDO
+     13 · SU TEST — WILFREDO
      ===================================================== -->
-<section class="slide" data-n="15">
-  <div class="card">
-    <div class="tab" style="left:1180px">Equipo</div>
-    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 15 / 19</span></div>
-    <h2 class="title reveal d1">Qué hizo <small>Wilfredo Bardales</small></h2>
-    <div class="body">
-      <div class="fields">
-        <div class="row reveal d2"><span class="k">Integrante</span><span>Wilfredo Bardales</span></div>
-        <div class="row reveal d3"><span class="k">Referencia</span><span><span class="chip">Catalogación · #5 a #7</span></span></div>
-      </div>
-      <div class="pendiente reveal d4" style="margin-top:50px">[PENDIENTE: issues, módulo y commits principales]</div>
-    </div>
-  </div>
-  <aside class="notes">Presenta: [a definir]</aside>
-</section>
-
-<!-- =====================================================
-     16 · SU TEST — WILFREDO
-     ===================================================== -->
-<section class="slide" data-n="16">
+<section class="slide" data-n="13">
   <div class="card plain">
     <div class="tab" style="left:1180px">Equipo</div>
-    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 16 / 19</span></div>
-    <h2 class="title reveal d1">Su test <small>Wilfredo Bardales · TagServiceTest</small></h2>
+    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 13 / 16</span></div>
+    <h2 class="title reveal d1">TagServiceTest <small>Wilfredo Bardales</small></h2>
     <div class="body" style="top:226px">
 <div class="code reveal d2"><span class="ln"><span class="tk-an">@Test</span></span><span class="ln"><span class="tk-kw">void</span> <span class="tk-fn">deleteTagAssignedToADigitizationFailsAndDoesNotDelete</span>() {</span><span class="ln blk-given"><span class="tagmark">Given</span>    <span class="tk-cm">// Given</span></span><span class="ln blk-given">    <span class="tk-fn">when</span>(tagRepository.findById(<span class="tk-num">1L</span>)).thenReturn(<span class="tk-ty">Optional</span>.of(<span class="tk-kw">new</span> <span class="tk-ty">Tag</span>(<span class="tk-num">1L</span>, <span class="tk-str">"photo"</span>)));</span><span class="ln blk-given">    <span class="tk-fn">when</span>(digitizationRepository.existsByTagsId(<span class="tk-num">1L</span>)).thenReturn(<span class="tk-kw">true</span>);</span><span class="ln"> </span><span class="ln blk-wt"><span class="tagmark">When/Then</span>    <span class="tk-cm">// When / Then</span></span><span class="ln blk-wt">    <span class="tk-fn">assertThrows</span>(<span class="tk-ty">TagInUseException</span>.<span class="tk-kw">class</span>, () -&gt; tagService.delete(<span class="tk-num">1L</span>));</span><span class="ln blk-wt">    <span class="tk-fn">verify</span>(tagRepository, <span class="tk-fn">never</span>()).delete(<span class="tk-fn">any</span>(<span class="tk-ty">Tag</span>.<span class="tk-kw">class</span>));</span><span class="ln">}</span></div>
       <div class="explain" style="margin-top:34px">
@@ -640,12 +588,12 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
 </section>
 
 <!-- =====================================================
-     17 · CÓMO TRABAJAMOS
+     14 · CÓMO TRABAJAMOS
      ===================================================== -->
-<section class="slide" data-n="17">
+<section class="slide" data-n="14">
   <div class="card">
     <div class="tab" style="left:1180px">Equipo</div>
-    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 17 / 19</span></div>
+    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 14 / 16</span></div>
     <h2 class="title reveal d1">Cómo trabajamos</h2>
     <div class="body">
       <div class="fields">
@@ -661,15 +609,15 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
 </section>
 
 <!-- =====================================================
-     18 · DECISIONES, TRADE-OFFS Y MEJORAS
+     15 · DECISIONES Y TRADE-OFFS
      ===================================================== -->
-<section class="slide" data-n="18">
+<section class="slide" data-n="15">
   <div class="card">
     <div class="tab" style="left:1400px">Cierre</div>
-    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 18 / 19</span></div>
+    <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 15 / 16</span></div>
     <h2 class="title reveal d1">Decisiones y trade-offs</h2>
-    <div class="body" style="top:214px">
-      <table class="ledger reveal d2" style="font-size:22px">
+    <div class="body" style="top:226px">
+      <table class="ledger big reveal d2">
         <thead><tr><th style="width:440px">Decisión</th><th style="width:540px">Por qué</th><th>Trade-off</th></tr></thead>
         <tbody>
           <tr><td><b>Monolito con una sola base</b></td><td>Simplicidad de desarrollo y despliegue</td><td>No escala cada módulo por separado</td></tr>
@@ -679,26 +627,22 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
           <tr><td><b>No borrar un tag en uso</b></td><td>Integridad de la catalogación</td><td>Hay que quitarlo antes de borrarlo</td></tr>
         </tbody>
       </table>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:34px">
-        <div class="reveal d3"><p class="lbl" style="margin-bottom:12px">Mejoras posibles</p><div class="pendiente" style="font-size:24px;padding:14px 20px">[sumar las que defina el grupo]</div></div>
-        <div class="reveal d4"><p class="lbl" style="margin-bottom:12px">Extras de la consigna</p><div style="display:flex;flex-wrap:wrap;gap:12px"><span class="chip ghost">Render + Postgres</span><span class="chip ghost">Carga batch por CSV</span><span class="chip ghost">Etiquetado con OCR</span></div></div>
-      </div>
     </div>
   </div>
-  <aside class="notes">Presenta: [a definir]<br>Propuesta para revisar con el grupo.</aside>
+  <aside class="notes">Presenta: [a definir]</aside>
 </section>
 
 <!-- =====================================================
-     19 · CIERRE
+     16 · CIERRE
      ===================================================== -->
-<section class="slide" data-n="19">
+<section class="slide" data-n="16">
   <div class="card cover">
     <div class="tab" style="left:1400px">Cierre</div>
     <div class="chrome" style="top:44px">
-      <span>Fondo: <b>UNSAM — Diseño de Software</b><br>Serie: Trabajo Práctico Integrador</span>
-      <span>Ficha 19 / 19</span>
+      <span><b>UNSAM — Diseño de Software</b><br>Trabajo Práctico Integrador</span>
+      <span>Ficha 16 / 16</span>
     </div>
-    <h2 class="title reveal d1" style="top:118px;font-size:150px">¡Gracias!<span class="caret"></span></h2>
+    <h2 class="title reveal d1" style="top:110px;font-size:124px">¡Gracias!<span class="caret"></span></h2>
     <div class="body" style="top:282px">
       <div class="fields">
         <div class="row reveal d2"><span class="k">Grupo</span><span style="font-weight:700">LosCopiaPega</span></div>
@@ -706,7 +650,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
         <div class="row reveal d4"><span class="k">Ubicación</span><span style="font-size:28px">github.com/rociorusconi/archivo-digital-bardales-precopio-rusconi</span></div>
       </div>
     </div>
-    <div class="stamp" style="right:130px;top:540px;width:290px;height:290px"><span style="font-size:26px">UNSAM</span><span style="font-size:46px;letter-spacing:.04em;line-height:1.05;margin:8px 0">Archivado</span><span style="font-size:20px">LosCopiaPega</span></div>
+    <div class="stamp" style="right:130px;top:540px;width:290px;height:290px"><span class="s-top">UNSAM</span><span class="s-mid" style="font-size:34px">Archivado</span><span class="s-bot">LosCopiaPega</span></div>
   </div>
   <aside class="notes">Presenta: [a definir]</aside>
 </section>
