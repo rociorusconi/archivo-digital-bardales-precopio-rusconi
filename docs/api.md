@@ -40,6 +40,7 @@ Otros pedidos mal formados también responden `400` con el mismo formato:
 | `409 Conflict` | Conflicto con el estado actual (tag duplicado o tag en uso) |
 | `202 Accepted` | Carga masiva iniciada; sigue en segundo plano |
 | `413 Content Too Large` | Archivo de la carga masiva mayor a 10 MB |
+| `415 Unsupported Media Type` | La carga masiva no se envió como `multipart/form-data` |
 
 ## Resumen de endpoints
 
@@ -448,7 +449,9 @@ Carta desde Rosario,"Carta manuscrita, enviada a un hermano",1979-02-11,https://
 Reglas:
 - **Misma pieza:** las filas con el mismo nombre (sin distinguir mayúsculas) y la misma fecha son la misma pieza, también si ya existía en el archivo: se le agregan las digitalizaciones. Por eso las dos filas del ejemplo crean **una** pieza con dos digitalizaciones.
 - **Sin duplicados:** si la pieza ya tiene una digitalización con esa `url`, la fila se informa como error y no se carga de nuevo. Así, se puede corregir el CSV y volver a subirlo entero.
-- **Por bloques:** las filas se guardan de a 100, cada bloque en su propia transacción.
+- **Una transacción por fila:** si una fila falla, solo se deshace esa fila, nunca las que ya se cargaron. Un error que no es de validación (por ejemplo, dos tags que difieren solo en mayúsculas) se informa como `unexpected error while importing the row` y el proceso sigue.
+- **Avance por bloques:** los contadores y errores se actualizan cada 100 filas.
+- **Línea del error:** es la línea del archivo, también si hay líneas en blanco o un valor entre comillas con saltos de línea (la fila se informa con la línea donde empieza).
 - Tamaño máximo del archivo: 10 MB.
 
 ### `POST /api/imports` — Iniciar una carga
@@ -480,6 +483,7 @@ curl -F "file=@docs/examples/import-example.csv" http://localhost:8080/api/impor
 | `400` | Solo tiene el encabezado | `The file has no data rows` |
 | `400` | No es un CSV válido (por ejemplo, comillas sin cerrar) | `The file is not a valid CSV: ...` |
 | `413` | Supera los 10 MB | `The file is too large (max 10MB)` |
+| `415` | No se envió como `multipart/form-data` (por ejemplo, JSON o sin body) | `Content type 'application/json' is not supported, use multipart/form-data` |
 
 ### `GET /api/imports/{id}` — Ver el avance de una carga
 
@@ -503,7 +507,7 @@ curl -F "file=@docs/examples/import-example.csv" http://localhost:8080/api/impor
 
 | Campo | Detalle |
 |---|---|
-| `status` | `IN_PROGRESS` (corriendo), `COMPLETED` (terminó, con o sin filas rechazadas) o `FAILED` (lo cortó un error inesperado; queda en `failureMessage` y se conservan los bloques ya guardados) |
+| `status` | `IN_PROGRESS` (corriendo), `COMPLETED` (terminó, con o sin filas rechazadas) o `FAILED` (lo cortó un error inesperado, por ejemplo la base no responde, o la aplicación se reinició mientras corría; el motivo queda en `failureMessage` y se conservan las filas ya guardadas) |
 | `errors` | Filas rechazadas: `line` es la línea del archivo (el encabezado es la línea 1) |
 
 | Código | Cuándo | Ejemplo |

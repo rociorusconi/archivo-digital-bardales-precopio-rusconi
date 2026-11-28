@@ -16,8 +16,10 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  * A CSV import that runs in the background. It keeps the progress (rows processed, pieces and
@@ -27,7 +29,9 @@ import lombok.NoArgsConstructor;
 @Entity
 @Table(name = "import_jobs")
 @Getter
+@Setter
 @NoArgsConstructor
+@AllArgsConstructor
 public class ImportJob {
 
     private static final int MAX_MESSAGE_LENGTH = 1000;

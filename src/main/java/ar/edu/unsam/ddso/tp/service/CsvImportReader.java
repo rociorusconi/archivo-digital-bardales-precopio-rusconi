@@ -1,9 +1,8 @@
 package ar.edu.unsam.ddso.tp.service;
 
 import ar.edu.unsam.ddso.tp.exception.InvalidImportFileException;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.StringReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -39,12 +38,12 @@ final class CsvImportReader {
 
     static List<ImportRow> read(byte[] content) {
         int start = startsWithBom(content) ? UTF8_BOM.length : 0;
-        try (CSVParser parser = FORMAT.parse(new InputStreamReader(
-                new ByteArrayInputStream(content, start, content.length - start), StandardCharsets.UTF_8))) {
+        String text = new String(content, start, content.length - start, StandardCharsets.UTF_8);
+        try (CSVParser parser = FORMAT.parse(new StringReader(text))) {
             checkColumns(parser.getHeaderNames());
             List<ImportRow> rows = new ArrayList<>();
             for (CSVRecord csvRecord : parser) {
-                rows.add(toRow(csvRecord));
+                rows.add(toRow(csvRecord, lineOf(text, csvRecord.getCharacterPosition())));
             }
             if (rows.isEmpty()) {
                 throw new InvalidImportFileException("The file has no data rows");
@@ -65,10 +64,9 @@ final class CsvImportReader {
         }
     }
 
-    private static ImportRow toRow(CSVRecord csvRecord) {
+    private static ImportRow toRow(CSVRecord csvRecord, int line) {
         return new ImportRow(
-                // The header is line 1, so the first data row is line 2 (as seen in a spreadsheet).
-                (int) csvRecord.getRecordNumber() + 1,
+                line,
                 value(csvRecord, "piece_name"),
                 value(csvRecord, "piece_description"),
                 value(csvRecord, "piece_date"),
@@ -79,6 +77,19 @@ final class CsvImportReader {
                         .filter(tag -> !tag.isEmpty())
                         .distinct()
                         .toList());
+    }
+
+    /**
+     * The line of the file where the record starts (the header is line 1). It is not the record
+     * number: blank lines are skipped and a quoted value can span several lines.
+     */
+    private static int lineOf(String text, long characterPosition) {
+        int position = (int) characterPosition;
+        // The position can point at the blank lines skipped before the record.
+        while (position < text.length() && (text.charAt(position) == '\r' || text.charAt(position) == '\n')) {
+            position++;
+        }
+        return 1 + (int) text.substring(0, position).chars().filter(c -> c == '\n').count();
     }
 
     // A row with fewer columns than the header has the missing values empty.

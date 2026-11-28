@@ -8,6 +8,7 @@ import ar.edu.unsam.ddso.tp.model.ImportJob;
 import ar.edu.unsam.ddso.tp.repository.ImportJobRepository;
 import java.io.IOException;
 import java.util.List;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -22,11 +23,11 @@ public class ImportService {
     private static final int MAX_FILE_NAME_LENGTH = 255;
 
     private final ImportJobRepository importJobRepository;
-    private final ImportBatchProcessor importBatchProcessor;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public ImportService(ImportJobRepository importJobRepository, ImportBatchProcessor importBatchProcessor) {
+    public ImportService(ImportJobRepository importJobRepository, ApplicationEventPublisher eventPublisher) {
         this.importJobRepository = importJobRepository;
-        this.importBatchProcessor = importBatchProcessor;
+        this.eventPublisher = eventPublisher;
     }
 
     // ---------- Queries ----------
@@ -39,9 +40,11 @@ public class ImportService {
     // ---------- Operations ----------
 
     /**
-     * Not transactional on purpose: the import must be saved (committed) before the background
-     * process starts, otherwise the process could look for it and not find it yet.
+     * Registers the import and publishes {@link ImportStartedEvent}: {@link ImportBatchProcessor}
+     * processes it in the background only after this transaction commits, so the job is always
+     * found (and nothing starts if the import could not be saved).
      */
+    @Transactional
     public ImportJobResponseDTO startImport(MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw new InvalidImportFileException("The file is empty");
@@ -49,7 +52,7 @@ public class ImportService {
         // The rows are read now: the uploaded file is deleted when this request ends.
         List<ImportRow> rows = CsvImportReader.read(readContent(file));
         ImportJob job = importJobRepository.save(ImportJob.start(fileName(file), rows.size()));
-        importBatchProcessor.process(job.getId(), rows);
+        eventPublisher.publishEvent(new ImportStartedEvent(job.getId(), rows));
         return toResponse(job);
     }
 

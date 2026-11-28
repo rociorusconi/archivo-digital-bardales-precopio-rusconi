@@ -12,9 +12,9 @@ import org.springframework.data.repository.query.Param;
 
 public interface PieceRepository extends JpaRepository<Piece, Long> {
 
-    Optional<Piece> findFirstByNameIgnoreCaseAndDate(String name, LocalDate date);
+    Optional<Piece> findFirstByNameIgnoreCaseAndDateOrderByIdAsc(String name, LocalDate date);
 
-    Optional<Piece> findFirstByNameIgnoreCaseAndDateIsNull(String name);
+    Optional<Piece> findFirstByNameIgnoreCaseAndDateIsNullOrderByIdAsc(String name);
 
     /**
      * A null filter (or no tags) does not restrict. Texts arrive in lowercase. A piece has a tag if

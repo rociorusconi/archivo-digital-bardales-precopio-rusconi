@@ -3,8 +3,6 @@ package ar.edu.unsam.ddso.tp.service;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
@@ -16,19 +14,20 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.mock.web.MockMultipartFile;
 
 @ExtendWith(MockitoExtension.class)
 class ImportServiceTest {
 
     @Mock private ImportJobRepository importJobRepository;
-    @Mock private ImportBatchProcessor importBatchProcessor;
+    @Mock private ApplicationEventPublisher eventPublisher;
 
     private ImportService importService;
 
     @BeforeEach
     void setUp() {
-        importService = new ImportService(importJobRepository, importBatchProcessor);
+        importService = new ImportService(importJobRepository, eventPublisher);
     }
 
     @Test
@@ -45,6 +44,6 @@ class ImportServiceTest {
         // Then
         assertTrue(error.getMessage().startsWith("Missing columns: piece_name"));
         verify(importJobRepository, never()).save(any());
-        verify(importBatchProcessor, never()).process(anyLong(), anyList());
+        verify(eventPublisher, never()).publishEvent(any());
     }
 }
