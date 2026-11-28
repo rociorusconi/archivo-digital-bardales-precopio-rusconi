@@ -153,19 +153,28 @@ code, .code-inline { font-family: var(--font-mono); font-weight: 700; background
     box-shadow: 0 6px 18px rgba(0,0,0,.18); padding: 18px 22px 40px; cursor: zoom-in;
 }
 .sheet .diagram { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+/* Multiplicidades del diagrama de clases (1, 0..*): más grandes y en rojo */
+.diagram[data-diagram="domain"] .edgeTerminals foreignObject { overflow: visible; }
+.diagram[data-diagram="domain"] .edgeTerminals div, .diagram[data-diagram="domain"] .edgeTerminals span { font-size: 17px !important; font-weight: 700; color: #b3261e !important; background: #f8f2e2; padding: 0 3px; }
 .sheet .diagram svg { width: 100%; height: 100%; max-width: 100% !important; }
 .sheet .src { position: absolute; left: 22px; bottom: 10px; font-size: 18px; color: var(--faded); }
 .sheet .hint { position: absolute; right: 22px; bottom: 10px; font-family: var(--font-label); font-size: 18px; letter-spacing: .1em; text-transform: uppercase; color: var(--faded); }
 .sheet::before { /* paper clip */
-    content: ""; position: absolute; top: -22px; left: 60px; width: 34px; height: 76px; border: 5px solid #8d8f93; border-radius: 18px; border-bottom-color: transparent; z-index: 3;
+    content: ""; position: absolute; top: -50px; left: 60px; width: 34px; height: 76px; border: 5px solid #8d8f93; border-radius: 18px; border-bottom-color: transparent; z-index: 3;
 }
 /* zoom mode: the sheet covers the whole card */
 .sheet.zoomed { position: absolute; left: 20px !important; top: 20px !important; width: 1660px !important; height: 900px !important; z-index: 40; cursor: zoom-out; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
 .sheet { overflow: hidden; }
-.sheet.zoomed::before { display: none; }
+.sheet.zoomed::before, .sheet.noclip::before { display: none; }
 .sheet .src, .sheet .hint { z-index: 2; background: var(--card-light); padding: 0 6px; }
 .sheet .diagram svg { transition: transform .35s var(--ease); }
 .sheet.magnified { cursor: zoom-out; }
+/* Recorrido por pasos */
+.diagram text.messageText.tour-current { fill: #b3261e !important; font-weight: 700 !important; }
+.tour-badge { display: none; position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 3;
+    background: #1d1b17; color: #f8f2e2; font-family: var(--font-label); font-weight: 700; font-size: 20px; letter-spacing: .1em;
+    text-transform: uppercase; padding: 6px 18px; border-radius: 6px; white-space: pre; }
+.tour-badge.show { display: block; }
 .zoom-backdrop { display: none; position: absolute; inset: 0; background: rgba(239,230,207,.75); z-index: 39; border-radius: 10px; }
 .card.has-zoom .zoom-backdrop { display: block; }
 
@@ -196,6 +205,9 @@ code, .code-inline { font-family: var(--font-mono); font-weight: 700; background
 
 .pts4 { position: absolute; left: 80px; right: 80px; top: 752px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
 .pts4.side { left: 1180px; right: 60px; top: 226px; grid-template-columns: 1fr; gap: 20px; }
+.pts4.compact { top: 818px; gap: 24px; }
+.pts4.compact .point { font-size: 19px; line-height: 1.3; }
+.pts4.compact .point > b:first-child { font-size: 17px; margin-bottom: 2px; }
 .pts4 .point { font-size: 22px; line-height: 1.32; padding-left: 18px; }
 .pts4 .point > b:first-child { font-size: 19px; }
 .explain { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; }
@@ -418,11 +430,11 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
     <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 07 / 19</span></div>
     <h2 class="title reveal d1">Búsqueda de piezas <small>desde el bot</small></h2>
     <div class="zoom-backdrop"></div>
-    <div class="sheet reveal d2" style="left:60px;top:214px;width:1580px;height:510px">
+    <div class="sheet noclip reveal d2" style="left:40px;top:208px;width:1620px;height:590px">
       <div class="diagram" data-diagram="botsearch"></div>
-      <span class="src">docs/diagrams/sequence-bot-search.md</span><span class="hint">clic: ampliar · 2º clic: lupa</span>
+      <span class="src">docs/diagrams/sequence-bot-search.md</span><span class="hint">clic: ampliar · luego → recorre los pasos</span>
     </div>
-    <div class="pts4">
+    <div class="pts4 compact">
       <div class="point reveal d3"><b>Misma API</b>El bot llama por HTTP a <code>PieceSearchController</code> → Service → Repository.</div>
       <div class="point reveal d4"><b>Devuelve piezas</b>Una pieza tiene un tag si alguna de sus digitalizaciones lo tiene.</div>
       <div class="point reveal d5"><b>Criterios con AND</b>Filtro nulo no restringe · sin distinguir mayúsculas · varios tags: todos.</div>
@@ -441,9 +453,9 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
     <div class="chrome"><span>UNSAM — Diseño de Software · TPI</span><span>Ficha 08 / 19</span></div>
     <h2 class="title reveal d1">Asignar un tag <small>a una digitalización</small></h2>
     <div class="zoom-backdrop"></div>
-    <div class="sheet reveal d2" style="left:60px;top:214px;width:1080px;height:700px">
+    <div class="sheet noclip reveal d2" style="left:60px;top:214px;width:1080px;height:700px">
       <div class="diagram" data-diagram="assign"></div>
-      <span class="src">docs/diagrams/sequence-assign-tag.md</span><span class="hint">clic: ampliar · 2º clic: lupa</span>
+      <span class="src">docs/diagrams/sequence-assign-tag.md</span><span class="hint">clic: ampliar · luego → recorre los pasos</span>
     </div>
     <div class="pts4 side">
       <div class="point reveal d3"><b>¿Existe la digitalización?</b>Si no: <code>404</code><br><code>DigitizationNotFoundException</code></div>
@@ -966,6 +978,7 @@ class SlidePresentation {
     setupKeyboardNav() {
         document.addEventListener('keydown', (e) => {
             if (document.body.classList.contains('editing')) return;
+            if (tourKey(e)) return;
             if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); this.show(this.current + 1); }
             else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); this.show(this.current - 1); }
             else if (e.key === 'Home') this.show(0);
@@ -1015,7 +1028,7 @@ class SlidePresentation {
    Clic en un diagrama: lo amplía a toda la ficha. Clic de nuevo o Esc: vuelve.
    =========================================== */
 function closeZoom() {
-    document.querySelectorAll('.sheet.zoomed, .sheet.magnified').forEach(s => { s.classList.remove('zoomed', 'magnified'); const svg = s.querySelector('svg'); if (svg) svg.style.transform = ''; });
+    document.querySelectorAll('.sheet.zoomed, .sheet.magnified').forEach(s => { s.classList.remove('zoomed', 'magnified'); resetTour(s); const svg = s.querySelector('svg'); if (svg) { svg.style.transform = ''; svg.style.transformOrigin = ''; } });
     document.querySelectorAll('.card.has-zoom').forEach(c => c.classList.remove('has-zoom'));
 }
 document.querySelectorAll('.sheet').forEach(sheet => {
@@ -1027,6 +1040,7 @@ document.querySelectorAll('.sheet').forEach(sheet => {
             const svg = sheet.querySelector('svg'); if (!svg) return;
             const b = sheet.getBoundingClientRect();
             const px = ((event.clientX - b.left) / b.width) * 100, py = ((event.clientY - b.top) / b.height) * 100;
+            resetTour(sheet);
             svg.style.transformOrigin = px + '% ' + py + '%'; svg.style.transform = 'scale(2.4)';
             sheet.classList.add('magnified'); return;
         }
@@ -1034,6 +1048,87 @@ document.querySelectorAll('.sheet').forEach(sheet => {
     });
 });
 document.querySelectorAll('.zoom-backdrop').forEach(b => b.addEventListener('click', closeZoom));
+
+/* ===========================================
+   RECORRIDO POR PASOS (diagramas de secuencia)
+   Con el diagrama ampliado: → / espacio centra la lupa en el paso siguiente y lo resalta,
+   ← vuelve al anterior; desde el paso 1, ← sale de la lupa. Esc cierra todo.
+   =========================================== */
+const TOUR_SCALE = 2.4;
+function tourSteps(sheet) {
+    const svg = sheet.querySelector('svg');
+    if (!svg) return [];
+    // En el SVG cada número de paso viene después de su(s) texto(s): un mensaje con <br/> tiene dos.
+    const steps = []; let pending = [];
+    svg.querySelectorAll('text.messageText, text.sequenceNumber').forEach(el => {
+        if (el.classList.contains('messageText')) pending.push(el);
+        else { steps.push({ num: el, texts: pending }); pending = []; }
+    });
+    return steps;
+}
+function resetTour(sheet) {
+    sheet._tour = 0;
+    sheet._tourPts = null;
+    sheet.querySelectorAll('.tour-current').forEach(t => t.classList.remove('tour-current'));
+    const badge = sheet.querySelector('.tour-badge');
+    if (badge) badge.classList.remove('show');
+}
+function tourKey(e) {
+    const sheet = document.querySelector('.slide.active .sheet.zoomed');
+    if (!sheet) return false;
+    const steps = tourSteps(sheet);
+    if (!steps.length) return false;
+    let dir = 0;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) dir = 1;
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) dir = -1;
+    if (!dir) return false;
+    e.preventDefault();
+    const next = (sheet._tour || 0) + dir;
+    if (next < 1) {               // antes del paso 1: salir de la lupa, quedar ampliado
+        resetTour(sheet);
+        sheet.classList.remove('magnified');
+        const svg = sheet.querySelector('svg');
+        svg.style.transform = ''; svg.style.transformOrigin = '';
+        return true;
+    }
+    focusStep(sheet, steps, Math.min(next, steps.length));
+    return true;
+}
+function focusStep(sheet, steps, i) {
+    const svg = sheet.querySelector('svg');
+    // Posiciones de todos los pasos, medidas una sola vez sin la lupa puesta
+    if (!sheet._tourPts) {
+        svg.style.transition = 'none';
+        svg.style.transform = ''; svg.style.transformOrigin = '0 0';
+        const box = svg.getBoundingClientRect();
+        const w = svg.clientWidth || box.width, hgt = svg.clientHeight || box.height;
+        sheet._tourPts = steps.map(st => {
+            const rects = [st.num, ...st.texts].map(el => el.getBoundingClientRect());
+            const l = Math.min(...rects.map(r => r.left)), rr = Math.max(...rects.map(r => r.right));
+            const t = Math.min(...rects.map(r => r.top)), bb = Math.max(...rects.map(r => r.bottom));
+            return { x: ((l + rr) / 2 - box.left) / box.width * w, y: ((t + bb) / 2 - box.top) / box.height * hgt };
+        });
+        sheet._tourSize = { w, h: hgt };
+        void svg.getBoundingClientRect();
+        svg.style.transition = '';
+    }
+    const p = sheet._tourPts[i - 1], w = sheet._tourSize.w, hgt = sheet._tourSize.h;
+    let tx = w / 2 - TOUR_SCALE * p.x, ty = hgt / 2 - TOUR_SCALE * p.y;
+    tx = Math.min(0, Math.max(w - TOUR_SCALE * w, tx));
+    ty = Math.min(0, Math.max(hgt - TOUR_SCALE * hgt, ty));
+    svg.style.transformOrigin = '0 0';
+    requestAnimationFrame(() => { svg.style.transform = 'translate(' + tx + 'px, ' + ty + 'px) scale(' + TOUR_SCALE + ')'; });
+    sheet.classList.add('magnified');
+    sheet._tour = i;
+    // Resaltar el mensaje actual (todos sus renglones)
+    sheet.querySelectorAll('.tour-current').forEach(t => t.classList.remove('tour-current'));
+    steps[i - 1].texts.forEach(t => t.classList.add('tour-current'));
+    // Indicador "Paso i / N"
+    let badge = sheet.querySelector('.tour-badge');
+    if (!badge) { badge = document.createElement('div'); badge.className = 'tour-badge'; sheet.appendChild(badge); }
+    badge.textContent = 'Paso ' + i + ' / ' + steps.length + '   ← →';
+    badge.classList.add('show');
+}
 
 /* ===========================================
    MERMAID RENDERING
@@ -1077,8 +1172,8 @@ async function renderDiagrams() {
             activationBkgColor: '#e7dcbd',
             sequenceNumberColor: '#ffffff',
         },
-        flowchart: { curve: 'basis', nodeSpacing: 18, rankSpacing: 30, padding: 6, useMaxWidth: true },
-        sequence: { mirrorActors: false, actorMargin: 24, messageMargin: 14, boxMargin: 4, boxTextMargin: 4, noteMargin: 6, diagramMarginX: 8, diagramMarginY: 4, height: 46, messageFontSize: 17, actorFontSize: 17, noteFontSize: 16, useMaxWidth: true },
+        flowchart: { curve: 'basis', nodeSpacing: 18, rankSpacing: 30, padding: 6, subGraphTitleMargin: { top: 18, bottom: 4 }, useMaxWidth: true },
+        sequence: { mirrorActors: false, actorMargin: 24, messageMargin: 24, boxMargin: 4, boxTextMargin: 4, noteMargin: 6, diagramMarginX: 8, diagramMarginY: 4, height: 62, useMaxWidth: true },
         er: { useMaxWidth: true },
         class: { useMaxWidth: true },
     });
@@ -1086,7 +1181,9 @@ async function renderDiagrams() {
     const boxes = [...document.querySelectorAll('.diagram[data-diagram]')];
     for (const [i, box] of boxes.entries()) {
         if (box.querySelector('svg')) continue; // already rendered (saved file)
-        const src = document.getElementById('src-' + box.dataset.diagram).textContent.trim();
+        let src = document.getElementById('src-' + box.dataset.diagram).textContent.trim();
+        // Dominio: flechas más largas para que el nombre de la relación no pise las multiplicidades
+        if (box.dataset.diagram === 'domain') src = '%%{init: {"rankSpacing": 120}}%%\n' + src;
         try {
             const { svg } = await mermaid.render('mmd-' + i, src);
             box.innerHTML = svg;
@@ -1097,10 +1194,147 @@ async function renderDiagrams() {
             box.innerHTML = '<div class="pendiente">[Error al renderizar el diagrama: ' + err.message + ']</div>';
         }
     }
+    // Secuencia: color por capa, llamadas vs. respuestas
+    document.querySelectorAll('.diagram[data-diagram="botsearch"] svg, .diagram[data-diagram="assign"] svg').forEach(styleSequence);
+
+    // Arquitectura: títulos de capa (subgraphs) en la esquina superior izquierda, en rojo y por encima de las flechas
+    document.querySelectorAll('.diagram[data-diagram="arch"] svg').forEach(styleClusterTitles);
+
     // Destacar la tabla intermedia en el diagrama de base de datos
     document.querySelectorAll('.diagram[data-diagram="db"] g[id^="entity-digitizationtags"], .diagram[data-diagram="db"] g[id^="entity-digitization_tags"]').forEach(g => {
         g.querySelectorAll('rect, path').forEach(r => { r.style.stroke = '#b3261e'; r.style.strokeWidth = '3px'; });
     });
+}
+
+/* Diagramas de secuencia: cada capa (box) con su color, las cajas de sus participantes del mismo tono,
+   llamadas en tinta oscura, respuestas en tono apagado y numeración en rojo.
+   Solo cambia la presentación: el texto sigue siendo el del diagrama de /docs. */
+const LAYER_COLORS = [
+    { match: /bot/i,        color: '#2d7e73' },
+    { match: /controller/i, color: '#a06a3c' },
+    { match: /service/i,    color: '#3f5f8f' },
+    { match: /model/i,      color: '#8a3b6b' },
+    { match: /repository/i, color: '#5f6e22' },
+];
+function tint(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+function styleSequence(svg) {
+    // Mermaid repite los ids de los marcadores (círculo de numeración, flechas) en cada diagrama de secuencia;
+    // con dos diagramas en la página, el segundo usaría los del primero (que está en una ficha oculta).
+    svg.querySelectorAll('marker[id]').forEach(m => {
+        const oldId = m.id;
+        if (oldId.startsWith(svg.id + '-')) return;
+        const newId = svg.id + '-' + oldId;
+        m.id = newId;
+        svg.querySelectorAll('[marker-start], [marker-end], [marker-mid]').forEach(el => {
+            ['marker-start', 'marker-end', 'marker-mid'].forEach(attr => {
+                const v = el.getAttribute(attr);
+                if (v === 'url(#' + oldId + ')') el.setAttribute(attr, 'url(#' + newId + ')');
+            });
+        });
+    });
+    const boxes = [];
+    const rects = [...svg.querySelectorAll('rect.rect')];
+    const titles = [...svg.querySelectorAll('text.text')];
+    rects.forEach(rect => {
+        const x = parseFloat(rect.getAttribute('x')), w = parseFloat(rect.getAttribute('width'));
+        const title = titles.find(t => { const b = t.getBBox(); return b.x + b.width / 2 >= x && b.x + b.width / 2 <= x + w; });
+        const layer = title && LAYER_COLORS.find(l => l.match.test(title.textContent));
+        if (!layer) return;
+        rect.setAttribute('fill', tint(layer.color, .09));
+        rect.setAttribute('stroke', layer.color);
+        rect.style.strokeWidth = '1.5px';
+        rect.setAttribute('rx', 10);
+        title.style.fill = layer.color; title.style.fontWeight = '700';
+        title.style.fontSize = '15px'; title.style.textTransform = 'uppercase'; title.style.letterSpacing = '.02em';
+        boxes.push({ x, w, color: layer.color });
+    });
+    // Cajas de participantes: el color de su capa
+    svg.querySelectorAll('rect.actor-top').forEach(a => {
+        const cx = parseFloat(a.getAttribute('x')) + parseFloat(a.getAttribute('width')) / 2;
+        const box = boxes.find(b => cx >= b.x && cx <= b.x + b.w);
+        if (!box) return;
+        a.style.fill = tint(box.color, .22); a.style.stroke = box.color; a.style.strokeWidth = '2px';
+    });
+    svg.querySelectorAll('text.actor-box').forEach(t => { t.style.fontWeight = '700'; });
+    // Llamadas (sólidas) vs. respuestas (punteadas)
+    svg.querySelectorAll('.messageLine0').forEach(l => { l.style.stroke = '#1d1b17'; l.style.strokeWidth = '1.8px'; });
+    svg.querySelectorAll('.messageLine1').forEach(l => { l.style.stroke = '#9a8f78'; l.style.strokeWidth = '1.6px'; });
+    svg.querySelectorAll('path.messageLine0').forEach(l => { l.style.stroke = '#b3261e'; });
+    svg.querySelectorAll('text.messageText').forEach(t => {
+        const line = t.nextElementSibling;
+        if (line && line.classList.contains('messageLine1')) t.style.fill = '#7a6f5a';
+        else { t.style.fill = '#1d1b17'; t.style.fontWeight = '600'; }
+    });
+    // Numeración: círculos rojos
+    svg.querySelectorAll('marker[id$="sequencenumber"] circle').forEach(c => { c.setAttribute('fill', '#b3261e'); c.setAttribute('stroke', 'none'); });
+    svg.querySelectorAll('text.sequenceNumber').forEach(t => { t.style.fill = '#fff'; t.style.fontWeight = '700'; });
+    cropSequence(svg);
+}
+
+/* Recorta el diagrama donde termina el último mensaje: corta las líneas de vida y ajusta el viewBox,
+   así no queda una franja vacía abajo y el diagrama se ve más grande en la ficha. */
+function cropSequence(svg) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const grow = b => { minX = Math.min(minX, b.x); minY = Math.min(minY, b.y); maxX = Math.max(maxX, b.x + b.width); maxY = Math.max(maxY, b.y + b.height); };
+    svg.querySelectorAll('text.messageText, .messageLine0, .messageLine1, text.sequenceNumber, rect.actor-top, g.actor-man, text.actor, rect.labelBox, text.labelText, text.loopText').forEach(el => {
+        try { const b = el.getBBox(); if (b.width || b.height) grow(b); } catch (e) {}
+    });
+    if (!isFinite(maxY)) return;
+    const bottom = maxY + 24;
+    svg.querySelectorAll('line.actor-line, line[class*="actor-line"]').forEach(l => l.setAttribute('y2', bottom));
+    svg.querySelectorAll('rect.rect').forEach(rc => {
+        const y = parseFloat(rc.getAttribute('y'));
+        rc.setAttribute('height', Math.max(0, bottom - y));
+    });
+    svg.querySelectorAll('.loopLine').forEach(() => {});
+    const pad = 12;
+    svg.setAttribute('viewBox', [minX - pad, minY - 30, (maxX - minX) + pad * 2, (bottom - minY) + 30 + pad].join(' '));
+}
+
+/* Mueve el título de cada recuadro (subgraph) de un flowchart a su esquina superior izquierda,
+   lo pasa a una capa por encima de las flechas y le pone un fondo que tapa las líneas que pasan detrás.
+   Solo cambia la presentación: el texto sigue siendo el del diagrama de /docs. */
+function styleClusterTitles(svg) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const overlay = document.createElementNS(NS, 'g');
+    overlay.setAttribute('class', 'cluster-titles');
+    svg.querySelectorAll('g.cluster').forEach(cluster => {
+        const rect = cluster.querySelector(':scope > rect');
+        const label = cluster.querySelector(':scope > .cluster-label');
+        if (!rect || !label) return;
+        // Texto: rojo, negrita, mayúsculas, en una sola línea y sin recortarse
+        const fo = label.querySelector('foreignObject');
+        if (fo) fo.style.overflow = 'visible';
+        let textEl = null;
+        label.querySelectorAll('div, span, p').forEach(el => {
+            el.style.color = '#b3261e'; el.style.fontWeight = '700';
+            el.style.textTransform = 'uppercase'; el.style.letterSpacing = '.05em';
+            el.style.whiteSpace = 'nowrap'; el.style.maxWidth = 'none'; el.style.width = 'auto';
+            if (!textEl || el.offsetWidth > textEl.offsetWidth) textEl = el;
+        });
+        const w = textEl ? textEl.offsetWidth : label.getBBox().width;
+        const hgt = textEl ? textEl.offsetHeight : label.getBBox().height;
+        if (fo) { fo.setAttribute('width', w + 4); fo.setAttribute('height', hgt + 2); }
+        // Posición: esquina superior izquierda del recuadro
+        const r = rect.getBBox();
+        const lx = r.x + 10, ly = r.y + 5;
+        label.setAttribute('transform', 'translate(' + lx + ', ' + ly + ')');
+        // Fondo que tapa las líneas que pasan por detrás
+        const bg = document.createElementNS(NS, 'rect');
+        bg.setAttribute('x', lx - 4); bg.setAttribute('y', ly - 1);
+        bg.setAttribute('width', w + 10); bg.setAttribute('height', hgt + 3);
+        bg.setAttribute('rx', 3); bg.setAttribute('fill', '#f8f2e2');
+        // Mismo sistema de coordenadas que el recuadro, aunque esté dentro de grupos desplazados
+        const m = svg.getScreenCTM().inverse().multiply(rect.getScreenCTM());
+        const g = document.createElementNS(NS, 'g');
+        g.setAttribute('transform', 'matrix(' + [m.a, m.b, m.c, m.d, m.e, m.f].join(',') + ')');
+        g.appendChild(bg); g.appendChild(label);
+        overlay.appendChild(g);
+    });
+    svg.appendChild(overlay);
 }
 
 /* ===========================================
