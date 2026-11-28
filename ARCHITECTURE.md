@@ -45,6 +45,8 @@ La única interfaz de usuario es el bot de Telegram.
 - API de Disponibilización: búsqueda de piezas por fecha, nombre, descripción y tags, con
   paginación para soportar un volumen grande de piezas.
 - Bot de Telegram con comandos de búsqueda y presentación de resultados.
+- Carga masiva desde un CSV (extra de la consigna): proceso batch en segundo plano que carga
+  piezas, digitalizaciones y tags con las mismas reglas que la API.
 - Monolito Java con Spring Boot, arquitectura en capas (`controller`, `service`, `repository`,
   `model`) y una única base de datos relacional (H2).
 - Documentación en `/docs`: diagramas de clases de dominio y de arquitectura, diagrama de base de
@@ -59,8 +61,8 @@ La única interfaz de usuario es el bot de Telegram.
 - Transcodificación, streaming, CDN y almacenamiento de archivos: la digitalización es solo una
   URL con su descripción.
 - Estadísticas de uso, muestras y recorridos virtuales.
-- Extras opcionales de la consigna (despliegue en Render con Postgres, OCR/etiquetado con
-  servicios de terceros, carga batch desde CSV).
+- Los demás extras opcionales de la consigna (despliegue en Render con Postgres, OCR/etiquetado
+  con servicios de terceros).
 
 ## 4. Glosario de dominio
 
@@ -111,8 +113,8 @@ C4Container
     System_Ext(telegram, "Telegram", "Bot API")
 
     Container_Boundary(sistema, "Archivo Digital") {
-        Container(app, "Aplicación Archivo Digital", "Java 21, Spring Boot", "Monolito en capas: APIs REST de Digitalización, Catalogación y Disponibilización, más el bot de Telegram")
-        ContainerDb(db, "Base de datos", "H2 (JPA)", "Piezas, digitalizaciones y tags")
+        Container(app, "Aplicación Archivo Digital", "Java 21, Spring Boot", "Monolito en capas: APIs REST de Digitalización, Catalogación y Disponibilización, carga masiva desde CSV y bot de Telegram")
+        ContainerDb(db, "Base de datos", "H2 (JPA)", "Piezas, digitalizaciones, tags y cargas masivas")
     }
 
     Rel(operador, app, "Usa las APIs", "HTTP/JSON")
@@ -131,6 +133,7 @@ Módulos lógicos del dominio atravesando las capas definidas en `AGENTS.md`:
 | Catalogación | `Tag` | Gestión de tags y asignación a digitalizaciones | API REST |
 | Disponibilización | (consulta sobre `Piece`) | Búsqueda de piezas por fecha, nombre, descripción y tags | API REST |
 | Visualización | (sin entidades propias) | Interpretar comandos del bot y presentar resultados | Bot de Telegram |
+| Carga masiva | `ImportJob` | Cargar piezas, digitalizaciones y tags desde un CSV, en segundo plano | API REST |
 
 Flujo entre capas: `controller` → `service` → `repository` → base de datos. El bot de Telegram es un cliente más de la API REST: llama por HTTP a los controllers (no a los services ni a los repositorios), así pasa por las mismas capas, validaciones y respuestas de error que cualquier
 cliente. Telegram se conecta con un adapter, para poder cambiarlo por otra plataforma sin tocar el resto (ver `docs/bot.md`).
@@ -177,10 +180,12 @@ Reglas de dominio identificadas:
 - **Paginación y orden:** 20 resultados por página por defecto, máximo 50.
   Orden por fecha descendente y, ante empate, por id.
 - **Bot de Telegram:** long polling en local, porque permite correrlo sin exponer la aplicación a internet, y webhook opcional para un servidor desplegado (Telegram llama a la aplicación y la despierta si el servidor la apaga sin tráfico). Librería `telegrambots`; el token se lee de la variable de entorno `TELEGRAM_BOT_TOKEN` (o de un archivo `.env` local, ignorado por git) y sin él el bot no arranca. El bot consume la API REST por HTTP (`ArchiveApiClient`) y Telegram queda detrás de un adapter (`TelegramBot`). Ver `docs/bot.md`.
+- **Carga masiva (batch):** `POST /api/imports` responde `202` y el proceso corre en segundo plano (`@Async`), con una transacción por fila para que una fila con error no deshaga las demás. Cada fila pasa por las mismas validaciones y services que la API, los tags tienen que existir en el catálogo y las filas con el mismo nombre y fecha son la misma pieza. Una URL ya cargada no se duplica, así que el CSV se puede corregir y volver a subir. Ver `docs/api.md` y `docs/diagrams/sequence-import-csv.md`.
 - **Issues y labels:** definidos en `Backlog.md` y cargados en GitHub Projects.
 
 ### Próximos pasos
-- Extra opcional: proceso batch para cargar piezas desde un CSV (#40).
+- Extras opcionales que quedan: despliegue en Render con Postgres y OCR/etiquetado con servicios
+  de terceros. El bot ya está preparado para un servidor (webhook, ver `docs/bot.md`).
 
 La documentación de `/docs` está completa: [`api.md`](docs/api.md), [`test.md`](docs/test.md),
 [`bot.md`](docs/bot.md) y los diagramas de [arquitectura](docs/diagrams/architecture-diagram.md),

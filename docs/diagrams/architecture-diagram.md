@@ -29,6 +29,7 @@ flowchart TB
             TC["TagController"]
             DC["DigitizationController"]
             PSC["PieceSearchController"]
+            IMC["ImportController"]
         end
 
         GEH["GlobalExceptionHandler<br/>(exception)"]
@@ -38,16 +39,21 @@ flowchart TB
             TS["TagService"]
             DS["DigitizationService"]
             PSS["PieceSearchService"]
+            IMS["ImportService"]
+            IBP["ImportBatchProcessor<br/>(@Async)"]
+            ICS["ImportChunkService"]
+            IRS["ImportRowService"]
         end
 
         subgraph repository["repository"]
             PR["PieceRepository"]
             DR["DigitizationRepository"]
             TR["TagRepository"]
+            IJR["ImportJobRepository"]
         end
 
         subgraph model["model"]
-            ENT["Piece · Digitization · Tag<br/>PieceSearchCriteria"]
+            ENT["Piece · Digitization · Tag<br/>PieceSearchCriteria · ImportJob"]
         end
     end
 
@@ -66,6 +72,7 @@ flowchart TB
     TC --> TS
     DC --> DS
     PSC --> PSS
+    IMC --> IMS
     controller -. "excepciones" .-> GEH
 
     PS --> PR
@@ -75,6 +82,16 @@ flowchart TB
     DS --> DR
     DS --> TR
     PSS --> PR
+    IMS -. "evento, después del commit" .-> IBP
+    IMS --> IJR
+    IBP --> ICS
+    ICS --> IJR
+    ICS --> IRS
+    IRS --> PS
+    IRS --> DS
+    IRS --> PR
+    IRS --> TR
+    IRS --> DR
 
     service --> model
     repository --> db
@@ -86,6 +103,7 @@ flowchart TB
 | Catalogación | `TagController`, `DigitizationController` | `TagService`, `DigitizationService` | `TagRepository`, `DigitizationRepository` |
 | Disponibilización | `PieceSearchController` | `PieceSearchService` | `PieceRepository` |
 | Visualización | (bot: `TelegramBot`, `TelegramWebhookController`) | `BotCommandHandler` | — (usa la API por HTTP) |
+| Carga masiva | `ImportController` | `ImportService`, `ImportBatchProcessor`, `ImportChunkService`, `ImportRowService` (usa `PieceService` y `DigitizationService`) | `ImportJobRepository`, `PieceRepository`, `TagRepository`, `DigitizationRepository` |
 
 ## Paquetes
 
@@ -100,7 +118,7 @@ flowchart LR
     model["model<br/>@Entity + reglas de negocio"]
     modelex["model.exceptions<br/>reglas de negocio"]
     exception["exception<br/>no encontrado + GlobalExceptionHandler"]
-    config["config<br/>OpenApiConfig (Swagger)"]
+    config["config<br/>OpenApiConfig (Swagger)<br/>AsyncConfig (@EnableAsync)"]
     bot["bot<br/>Telegram"]
 
     controller --> service
@@ -131,3 +149,9 @@ flowchart LR
   único componente que conoce Telegram (ver [`bot.md`](../bot.md#diseño)).
 - **Swagger UI:** `config.OpenApiConfig` agrupa los endpoints por módulo en
   `/swagger-ui.html` (ver [`api.md`](../api.md)).
+- **Carga masiva (batch):** `ImportService` registra la carga y publica un evento; cuando la
+  transacción hace commit, `ImportBatchProcessor` procesa las filas en segundo plano (`@Async`,
+  habilitado por `config.AsyncConfig`). `ImportRowService` importa cada fila en su propia
+  transacción y reutiliza `PieceService` y `DigitizationService`, así el CSV pasa por las mismas
+  reglas que la API. Es el único caso en que un service usa a otros services (ver
+  [`sequence-import-csv.md`](sequence-import-csv.md)).

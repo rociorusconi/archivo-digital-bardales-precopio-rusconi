@@ -25,10 +25,28 @@ erDiagram
         bigint digitization_id PK, FK
         bigint tag_id PK, FK
     }
+    import_jobs {
+        bigint id PK "identity"
+        varchar(255) file_name "not null"
+        enum status "not null: IN_PROGRESS, COMPLETED, FAILED"
+        int total_rows "not null"
+        int processed_rows "not null"
+        int created_pieces "not null"
+        int created_digitizations "not null"
+        varchar(1000) failure_message
+        timestamp created_at "not null"
+        timestamp finished_at
+    }
+    import_job_errors {
+        bigint import_job_id FK "not null"
+        int line "not null"
+        varchar(1000) message "not null"
+    }
 
     pieces ||--o{ digitizations : "tiene"
     digitizations ||--o{ digitization_tags : "clasificada con"
     tags ||--o{ digitization_tags : "asignado en"
+    import_jobs ||--o{ import_job_errors : "filas rechazadas"
 ```
 
 ## Tablas
@@ -39,6 +57,8 @@ erDiagram
 | `digitizations` | `Digitization` | Digitalizaciones (URL + descripción) de cada pieza |
 | `tags` | `Tag` | Conjunto cerrado de tags vigentes |
 | `digitization_tags` | (tabla intermedia) | Qué tags tiene cada digitalización |
+| `import_jobs` | `ImportJob` | Cargas masivas desde CSV: estado y contadores |
+| `import_job_errors` | `ImportRowError` (`@ElementCollection`) | Filas rechazadas de cada carga, con su línea y motivo |
 
 ## Notas
 
@@ -54,5 +74,9 @@ erDiagram
   rechaza nombres repetidos sin distinguir mayúsculas (`Prensa` y `prensa`).
 - **Eliminar un tag:** no se puede borrar un tag que todavía está en `digitization_tags`: la API
   responde `409` (ver `DELETE /api/tags/{id}` en [`api.md`](../api.md)).
+- **Cargas masivas:** `import_jobs` guarda cada carga de un CSV (`status`: `IN_PROGRESS`,
+  `COMPLETED` o `FAILED`) y `import_job_errors` sus filas rechazadas, sin clave propia: son
+  parte de la carga (`@ElementCollection` de `ImportRowError`). No tienen relación con las
+  piezas: las piezas, digitalizaciones y tags que crea una carga son iguales a los de la API.
 - **Esquema:** lo crea Hibernate al arrancar (`ddl-auto=create-drop` en `local`, `update` en
   `prod`). En `local` se cargan los datos de prueba de `src/main/resources/data.sql`.
