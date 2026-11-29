@@ -381,7 +381,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
       <span class="src">docs/diagrams/architecture-diagram.md</span><span class="hint">clic: ampliar · 2º clic: lupa</span>
     </div>
     <div class="notes-col" style="left:1150px;top:236px;width:490px;gap:0">
-      <p class="reveal d2" style="font-size:25px;line-height:1.4;margin-bottom:26px">Monolito con <b>una sola base de datos</b>, módulos por dominio y capas:</p>
+      <p class="reveal d2" style="font-size:25px;line-height:1.4;margin-bottom:26px">Monolito con <b>una sola base de datos por entorno</b>, módulos por dominio y capas:</p>
       <div class="layer reveal d3"><span class="n">Controller</span><span>HTTP ↔ DTO, sin lógica</span></div>
       <div class="arrow-down reveal d3">▼</div>
       <div class="layer reveal d4"><span class="n">Service</span><span>orquesta, transacciona, mapea a DTO</span></div>
@@ -766,7 +766,8 @@ flowchart TB
         end
     end
 
-    db[("H2<br/>(JPA)")]
+    dbLocal[("H2 en memoria<br/>(local)")]
+    dbProd[("PostgreSQL<br/>(servidor)")]
 
     operador -- "HTTP/JSON" --> controller
     usuario --> telegram
@@ -792,7 +793,8 @@ flowchart TB
     PSS --> PR
 
     service --> model
-    repository --> db
+    repository -- "JPA · perfil local" --> dbLocal
+    repository -- "JPA · perfil prod" --> dbProd
 </script>
 <script type="text/plain" id="src-domain">
 classDiagram
