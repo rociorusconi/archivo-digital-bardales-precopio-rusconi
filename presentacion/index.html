@@ -381,7 +381,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
       <span class="src">docs/diagrams/architecture-diagram.md</span><span class="hint">clic: ampliar · 2º clic: lupa</span>
     </div>
     <div class="notes-col" style="left:1150px;top:236px;width:490px;gap:0">
-      <p class="reveal d2" style="font-size:25px;line-height:1.4;margin-bottom:26px">Monolito con <b>una sola base de datos</b>, módulos por dominio y capas:</p>
+      <p class="reveal d2" style="font-size:25px;line-height:1.4;margin-bottom:26px">Monolito con <b>una sola base de datos por entorno</b>, módulos por dominio y capas:</p>
       <div class="layer reveal d3"><span class="n">Controller</span><span>HTTP ↔ DTO, sin lógica</span></div>
       <div class="arrow-down reveal d3">▼</div>
       <div class="layer reveal d4"><span class="n">Service</span><span>orquesta, transacciona, mapea a DTO</span></div>
@@ -673,11 +673,11 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(179,38,30,.5); 
       <table class="ledger big">
         <thead><tr><th style="width:440px">Decisión</th><th style="width:540px">Por qué</th><th>Trade-off</th></tr></thead>
         <tbody>
-          <tr><td><b>Monolito con una sola base</b></td><td>Simplicidad de desarrollo y despliegue</td><td>No escala cada módulo por separado</td></tr>
-          <tr><td><b>Tags de un conjunto controlado</b></td><td>Catalogación consistente</td><td>Menos flexible que los tags libres</td></tr>
-          <tr><td><b>Búsqueda sobre piezas</b></td><td>Es lo que busca el usuario</td><td>Cruzar piezas con los tags de sus digitalizaciones</td></tr>
-          <tr><td><b>Búsqueda paginada (máx. 50)</b></td><td>Protege la base ante un gran volumen</td><td>El cliente pide varias páginas</td></tr>
-          <tr><td><b>No borrar un tag en uso</b></td><td>Integridad de la catalogación</td><td>Hay que quitarlo antes de borrarlo</td></tr>
+          <tr><td><b>Búsqueda por tags con AND</b></td><td>Cada tag que se agrega acota el resultado</td><td>No se puede buscar "uno u otro" en una sola consulta</td></tr>
+          <tr><td><b>Rango de fechas inclusivo y opcional</b></td><td>Un solo filtro para desde, hasta o fecha exacta</td><td>Fecha exacta: se repite en ambos extremos</td></tr>
+          <tr><td><b>Páginas de 20 (máx. 50), por fecha descendente</b></td><td>Respuestas acotadas y orden estable, desempatado por id</td><td>Para recorrer todo hay que pedir varias páginas</td></tr>
+          <tr><td><b>No borrar un tag en uso</b></td><td>Ninguna digitalización pierde su catalogación sin aviso</td><td>Primero hay que quitarlo de cada digitalización</td></tr>
+          <tr><td><b>El bot consume la API REST</b></td><td>Reutiliza la búsqueda y sus validaciones</td><td>Suma una llamada HTTP dentro de la misma app</td></tr>
         </tbody>
       </table>
     </div>
@@ -766,7 +766,8 @@ flowchart TB
         end
     end
 
-    db[("H2<br/>(JPA)")]
+    dbLocal[("H2 en memoria<br/>(local)")]
+    dbProd[("PostgreSQL<br/>(servidor)")]
 
     operador -- "HTTP/JSON" --> controller
     usuario --> telegram
@@ -792,7 +793,8 @@ flowchart TB
     PSS --> PR
 
     service --> model
-    repository --> db
+    repository -- "JPA · perfil local" --> dbLocal
+    repository -- "JPA · perfil prod" --> dbProd
 </script>
 <script type="text/plain" id="src-domain">
 classDiagram
