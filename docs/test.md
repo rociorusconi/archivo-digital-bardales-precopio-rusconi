@@ -2,7 +2,8 @@
 
 Secuencia para probar el camino feliz de punta a punta: crear un tag, crear una pieza, agregarle
 una digitalización, catalogarla con tags y encontrarla con la búsqueda. Al final hay casos de
-error para comprobar las validaciones y, por último, la misma búsqueda desde el bot de Telegram.
+error para comprobar las validaciones, la misma búsqueda desde el bot de Telegram y la carga
+masiva desde un CSV.
 
 Los endpoints están especificados en [`api.md`](api.md).
 
@@ -234,11 +235,61 @@ Si antes se hicieron los pasos 1 a 5 del camino feliz, `/buscar tag: Prensa loca
 pieza #7 creada por la API. Así se comprueba que el bot consulta los mismos datos que la API. El
 resto de los casos del bot están en [`bot.md`](bot.md#cómo-probarlo).
 
+## Carga masiva desde un CSV
+
+Con la aplicación recién levantada (el archivo usa los tags semilla; si antes se hizo el camino
+feliz sin los casos de error, el tag `Prensa local` existe y la línea 5 también se importa).
+El archivo de ejemplo está en [`examples/import-example.csv`](examples/import-example.csv) y el
+formato en [`api.md`](api.md#carga-masiva-proceso-batch).
+
+1. Subir el archivo, desde Swagger UI (grupo **Carga masiva**, `POST /api/imports`, elegir el
+   archivo) o con curl:
+
+   ```bash
+   curl -i -F "file=@docs/examples/import-example.csv" http://localhost:8080/api/imports
+   ```
+
+   Responde `202 Accepted` con `Location: /api/imports/1` y `"status": "IN_PROGRESS"`.
+
+2. Consultar el avance:
+
+   ```bash
+   curl http://localhost:8080/api/imports/1
+   ```
+
+   Responde `"status": "COMPLETED"`, 9 filas procesadas, 2 piezas y 4 digitalizaciones creadas, y
+   5 filas rechazadas:
+
+   | Línea | Motivo |
+   |---|---|
+   | 5 | `tags: the tag 'Prensa local' does not exist` |
+   | 6 | `url: must be a valid URL` |
+   | 7 | `piece_date: invalid date '10/12/1983', use yyyy-MM-dd` |
+   | 8 | `piece_name: must not be blank` |
+   | 10 | `url: already loaded for the piece 'Carta desde Rosario'` |
+
+3. Comprobar lo cargado:
+
+   | Pedido | Respuesta esperada |
+   |---|---|
+   | `GET /api/pieces/search?name=rosario` | La pieza nueva `Carta desde Rosario` |
+   | `GET /api/pieces/1` | La carta de Córdoba de los datos semilla, con una tercera digitalización (el escaneo del sobre): la fila reutilizó la pieza existente |
+
+4. Volver a subir el mismo archivo: termina `COMPLETED` sin crear nada (las URLs ya están cargadas
+   y se informan como error). Así se puede corregir un CSV y subirlo entero otra vez.
+
+| Caso | Pedido | Respuesta esperada |
+|---|---|---|
+| Sin archivo | `POST /api/imports` en `multipart/form-data`, sin el campo `file` | `400` · `file: is required` |
+| Sin multipart | `POST /api/imports` con un body JSON | `415` · `Content type 'application/json' is not supported, use multipart/form-data` |
+| Columnas que faltan | CSV con encabezado `name,url` | `400` · `Missing columns: piece_name, ...` |
+| Carga inexistente | `GET /api/imports/99` | `404` · `Import not found with id: 99` |
+
 ## Tests automáticos
 
 ```bash
 ./mvnw test
 ```
 
-Corre los tests unitarios de los services y del bot (JUnit 5 + Mockito, sin levantar Spring) y el
+Corre los tests unitarios de los services (incluida la carga masiva) y del bot (JUnit 5 + Mockito, sin levantar Spring) y el
 smoke test `TpApplicationTests`, que comprueba que la aplicación arranca.

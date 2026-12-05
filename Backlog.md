@@ -149,7 +149,8 @@ módulo. Complementa a `docs/api.md`.
 
 **#40 — Proceso batch para cargar piezas desde un CSV** · `RF-DIG-01`, `RF-CAT-01`
 Extra opcional de la consigna: carga en segundo plano de piezas, digitalizaciones y tags desde un
-CSV, con las mismas validaciones que la API y un reporte de las filas con error. Pendiente.
+CSV, con las mismas validaciones que la API y un reporte de las filas con error
+(`POST /api/imports` y `GET /api/imports/{id}`).
 
 
 ## 6. Requisitos de entrega a tener presentes

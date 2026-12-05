@@ -9,6 +9,7 @@ diagrama agrupa las clases por paquete (`controller`, `service`, `repository`, `
 | Digitalización | [Digitalización](#digitalización) |
 | Catalogación | [Catalogación](#catalogación) |
 | Disponibilización | [Disponibilización](#disponibilización) |
+| Carga masiva (batch desde CSV) | [Carga masiva](#carga-masiva) |
 | Visualización (bot de Telegram) | [`bot.md`](../bot.md#diseño) |
 
 La vista simplificada de las entidades está en `ARCHITECTURE.md` (sección 7) y las tablas en
@@ -453,3 +454,211 @@ classDiagram
 - **Paginación y orden:** `PieceSearchService` arma el `Pageable` con 20 resultados por defecto
   (el default del controller), máximo 50 (`MAX_PAGE_SIZE`), y ordena por fecha descendente y, ante
   empate, por id.
+
+## Carga masiva
+
+Proceso batch que carga piezas, digitalizaciones y tags desde un CSV, en segundo plano (extra de
+la consigna). Reutiliza los services de Digitalización y Catalogación, que se muestran sin sus
+detalles (están en las secciones de arriba).
+
+```mermaid
+classDiagram
+    direction TB
+
+    namespace controller {
+        class ImportController {
+            -ImportService importService
+            +startImport(MultipartFile file) ResponseEntity~ImportJobResponseDTO~
+            +getImport(Long id) ResponseEntity~ImportJobResponseDTO~
+        }
+    }
+
+    namespace service {
+        class ImportService {
+            -ImportJobRepository importJobRepository
+            -ApplicationEventPublisher eventPublisher
+            +getImport(Long id) ImportJobResponseDTO
+            +startImport(MultipartFile file) ImportJobResponseDTO
+        }
+        class CsvImportReader {
+            <<utility>>
+            +read(byte[] content)$ List~ImportRow~
+        }
+        class ImportRow {
+            <<record>>
+            int line
+            String pieceName
+            String pieceDescription
+            String pieceDate
+            String url
+            String digitizationDescription
+            List~String~ tags
+        }
+        class ImportStartedEvent {
+            <<record>>
+            Long jobId
+            List~ImportRow~ rows
+        }
+        class ImportBatchProcessor {
+            -ImportChunkService importChunkService
+            +process(ImportStartedEvent event) void
+            +failInterruptedImports() void
+        }
+        class ImportChunkService {
+            -ImportJobRepository importJobRepository
+            -ImportRowService importRowService
+            +importChunk(Long jobId, List~ImportRow~ rows) void
+            +complete(Long jobId) void
+            +fail(Long jobId, String message) void
+            +failInterruptedImports() void
+        }
+        class ImportRowService {
+            -PieceRepository pieceRepository
+            -TagRepository tagRepository
+            -DigitizationRepository digitizationRepository
+            -PieceService pieceService
+            -DigitizationService digitizationService
+            -Validator validator
+            +importRow(ImportRow row) boolean
+        }
+        class PieceService
+        class DigitizationService
+    }
+
+    namespace repository {
+        class ImportJobRepository {
+            <<interface>>
+            +findByStatus(ImportStatus status) List~ImportJob~
+        }
+        class PieceRepository {
+            <<interface>>
+            +findFirstByNameIgnoreCaseAndDateOrderByIdAsc(String name, LocalDate date) Optional~Piece~
+            +findFirstByNameIgnoreCaseAndDateIsNullOrderByIdAsc(String name) Optional~Piece~
+        }
+        class TagRepository {
+            <<interface>>
+            +findByNameIgnoreCase(String name) Optional~Tag~
+        }
+        class DigitizationRepository {
+            <<interface>>
+            +existsByPieceIdAndUrl(Long pieceId, String url) boolean
+        }
+    }
+
+    namespace model {
+        class ImportJob {
+            <<Entity>>
+            -Long id
+            -String fileName
+            -ImportStatus status
+            -int totalRows
+            -int processedRows
+            -int createdPieces
+            -int createdDigitizations
+            -String failureMessage
+            -LocalDateTime createdAt
+            -LocalDateTime finishedAt
+            -List~ImportRowError~ errors
+            +start(String fileName, int totalRows)$ ImportJob
+            +recordImported(boolean createdPiece) void
+            +recordError(int line, String message) void
+            +complete() void
+            +fail(String message) void
+        }
+        class ImportRowError {
+            <<Embeddable>>
+            -int line
+            -String message
+        }
+        class ImportStatus {
+            <<enumeration>>
+            IN_PROGRESS
+            COMPLETED
+            FAILED
+        }
+        class InvalidImportRowException {
+            <<exception>>
+        }
+    }
+
+    namespace dto {
+        class ImportJobResponseDTO {
+            <<record>>
+            Long id
+            String fileName
+            ImportStatus status
+            int totalRows
+            int processedRows
+            int createdPieces
+            int createdDigitizations
+            List~ImportErrorDTO~ errors
+            String failureMessage
+            LocalDateTime createdAt
+            LocalDateTime finishedAt
+        }
+        class ImportErrorDTO {
+            <<record>>
+            int line
+            String message
+        }
+    }
+
+    namespace exception {
+        class ImportJobNotFoundException
+        class InvalidImportFileException
+        class GlobalExceptionHandler {
+            <<RestControllerAdvice>>
+        }
+    }
+
+    %% Layer dependencies
+    ImportController --> ImportService : uses
+    ImportService --> CsvImportReader : uses
+    ImportService --> ImportJobRepository : uses
+    ImportService ..> ImportStartedEvent : publishes
+    ImportBatchProcessor ..> ImportStartedEvent : listens (after commit)
+    ImportBatchProcessor --> ImportChunkService : uses
+    ImportChunkService --> ImportJobRepository : uses
+    ImportChunkService --> ImportRowService : uses
+    ImportRowService --> PieceService : uses
+    ImportRowService --> DigitizationService : uses
+    ImportRowService --> PieceRepository : uses
+    ImportRowService --> TagRepository : uses
+    ImportRowService --> DigitizationRepository : uses
+    CsvImportReader ..> ImportRow : creates
+    ImportStartedEvent o-- ImportRow
+
+    %% Model
+    ImportJob "1" *-- "0..*" ImportRowError : errors
+    ImportJob --> ImportStatus
+    ImportJobRepository ..> ImportJob : returns
+
+    %% DTOs and exceptions
+    ImportService ..> ImportJobResponseDTO : returns
+    ImportJobResponseDTO o-- ImportErrorDTO
+    ImportRowService ..> InvalidImportRowException : throws
+    ImportService ..> InvalidImportFileException : throws
+    ImportService ..> ImportJobNotFoundException : throws
+    GlobalExceptionHandler ..> InvalidImportFileException : handles
+    GlobalExceptionHandler ..> ImportJobNotFoundException : handles
+```
+
+### Notas
+
+- **Entrada:** `ImportService.startImport` lee el archivo con `CsvImportReader` (revisa las
+  columnas y arma un `ImportRow` por fila, con su línea del archivo), guarda un `ImportJob` y
+  publica `ImportStartedEvent`. Un archivo inválido lanza `InvalidImportFileException` (400) y no
+  se registra nada.
+- **En segundo plano:** `ImportBatchProcessor.process` escucha el evento con
+  `@TransactionalEventListener(AFTER_COMMIT)` y `@Async`: arranca recién cuando la carga ya está
+  guardada, y `POST` responde `202` sin esperar.
+- **Una transacción por fila:** `ImportRowService.importRow` es `REQUIRES_NEW`. Si una fila falla,
+  solo se deshace esa fila. `ImportChunkService` anota el resultado en el `ImportJob` y lo guarda
+  cada 100 filas.
+- **Mismas reglas que la API:** `ImportRowService` valida la fila con las anotaciones de
+  `PieceCreateRequestDTO` y `DigitizationCreateRequestDTO` y crea con `PieceService` y
+  `DigitizationService`. Una fila que rompe una regla (tag inexistente, URL inválida, URL ya
+  cargada en la pieza) lanza `InvalidImportRowException` y queda como `ImportRowError`.
+- **El estado vive en la entidad:** los contadores y el estado de `ImportJob` cambian con
+  `recordImported`, `recordError`, `complete` y `fail`. Al arrancar la aplicación,
+  `failInterruptedImports` marca como `FAILED` las cargas que un reinicio dejó en `IN_PROGRESS`.
